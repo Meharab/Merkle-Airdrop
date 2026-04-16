@@ -16,8 +16,8 @@ contract GenerateInput is Script {
         uint256 amount = 2500 * 1e18; // Example amount
 
         address[] memory whitelist = new address[](4);
-        whitelist[0] = 0x55F710a5509f4a8a8fE8a41dF476e51daD401454;
-        whitelist[1] = 0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B; // Example addresses
+        whitelist[0] = 0x6CA6d1e2D5347Bfab1d91e883F1915560e09129D; // Genarated addresses from `makeAddrAndKey("testUser")`
+        whitelist[1] = 0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B;
         whitelist[2] = 0x1Db3439a222C519ab44bb1144fC28167b4Fa6EE6;
         whitelist[3] = 0xF57DE591496d9D0A5791523ff66698d955db9192;
 
