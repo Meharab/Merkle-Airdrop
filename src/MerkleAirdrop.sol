@@ -56,18 +56,21 @@ contract MerkleAirdrop is EIP712 {
 
         // --- New Signature Check ---
         // Construct the digest the user should have signed
-        bytes32 digest = getMessage(account, amount);
+        // Reconstruct the digest that the user should have signed.
+        bytes32 digest = getMessageHash(account, amount);
         // Verify the signature
+        // The 'account' parameter (user on whose behalf claim is made) must be the signer.
         if (!_isValidSignature(account, digest, v, r, s)) {
-            revert MerkleAirdrop_InvalidSignature();
+            revert MerkleAirdrop_InvalidSignature(); // Custom error for invalid signature
         }
         // --- End of Signature Check ---
 
         // CHECK 2: Is the Merkle proof valid for this account and amount?
-        // 1. Calculate the leaf node hash
+        // 1. Calculate the leaf node hash to Verify Merkle Proof (original logic)
         bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(account, amount))));
 
         // 2. Verify the Merkle Proof
+        // Mark as claimed and transfer tokens (original logic)
         if (!MerkleProof.verify(merkleProof, i_merkleRoot, leaf)) {
             revert MerkleAirdrop_InvalidProof();
         }
@@ -85,7 +88,7 @@ contract MerkleAirdrop is EIP712 {
     }
 
     // Function to compute the EIP-712 digest
-    function getMessage(address account, uint256 amount) public view returns (bytes32) {
+    function getMessageHash(address account, uint256 amount) public view returns (bytes32) {
         // 1. Hash the struct instance according to EIP-712 struct hashing rules
         bytes32 structHash = keccak256(abi.encode(
             MESSAGE_TYPEHASH,
@@ -98,10 +101,10 @@ contract MerkleAirdrop is EIP712 {
         return _hashTypedDataV4(structHash);
     }
 
-    // Add this internal function to your contract
+    // Helper function for signature verification
     function _isValidSignature(
         address expectedSigner, // The address we expect to have signed (claim.account)
-        bytes32 digest,         // The EIP-712 digest calculated by getMessage
+        bytes32 digest,         // The EIP-712 digest calculated by getMessageHash
         uint8 v,
         bytes32 r,
         bytes32 s
@@ -114,7 +117,17 @@ contract MerkleAirdrop is EIP712 {
         // Check two things:
         // 1. Recovery was successful (actualSigner is not the zero address).
         // 2. The recovered signer matches the expected signer (the 'account' parameter).
-        return actualSigner != address(0) && actualSigner == expectedSigner;
+        // Check if the recovered signer is not address(0) and matches the expected signer
+        return actualSigner != address(0) && actualSigner == expectedSigner; 
+    }
+
+    function getMessage(address account, uint256 amount) public view returns (bytes32) {
+        // Assuming EIP712 domain separator is handled, e.g., by inheriting OpenZeppelin's EIP712
+        // and MESSAGE_TYPEHASH and AirdropClaim struct are defined.
+        return _hashTypedDataV4(keccak256(abi.encode(
+            MESSAGE_TYPEHASH, // Ensure this constant is defined for your struct
+            AirdropClaim({account: account, amount: amount}) // Ensure this struct is defined
+        )));
     }
 
     function getMerkleRoot() external view returns (bytes32) {

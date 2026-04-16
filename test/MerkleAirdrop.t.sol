@@ -21,6 +21,7 @@ contract MerkleAirdropTest is Test, ZkSyncChainChecker {
     // User-specific data
     address user;
     uint256 userPrivKey; // Private key for the test user
+    address public gasPayer; // The new address for the gas payer
     
     // Merkle Proof for the test user
     // The structure (e.g., bytes32[2]) depends on your Merkle tree's depth
@@ -62,30 +63,44 @@ contract MerkleAirdropTest is Test, ZkSyncChainChecker {
         // This is crucial because we need to know the user's address *before*
         // generating the Merkle tree that includes them.
         (user, userPrivKey) = makeAddrAndKey("user");
+        gasPayer = makeAddr("gasPayer"); // Create gasPayer address
     }
 
     function testUsersCanClaim() public {
         console.log("User address", user);
-        // 1. Get the user's starting token balance
+        // 0. Get the user's starting token balance
         uint256 startingBalance = token.balanceOf(user);
 
+        // 1. Get the message digest that the user needs to sign
+        // This calls the getMessageHash function from the MerkleAirdrop contract
+        bytes32 digest = airdrop.getMessageHash(user, AMOUNT_TO_CLAIM);
+    
+        // 2. User signs the digest using their private key
+        // vm.sign is a Foundry cheatcode
+        uint8 v;
+        bytes32 r;
+        bytes32 s;
+        (v, r, s) = vm.sign(userPrivKey, digest);
+    
+        // 3. For debugging, log the signature components:
         bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(user, AMOUNT_TO_CLAIM))));
         console.logBytes32(leaf); // Debug: Log the calculated leaf hash for the test user
     
-        // 2. Simulate the claim transaction from the user's address
+        // 4. Simulate the claim transaction from the user's address
         // `vm.prank(address)` sets `msg.sender` for the *next* external call only.
-        vm.prank(user);
+        // The gasPayer calls the claim function with the user's signature
+        vm.prank(gasPayer); // Set the next msg.sender to be gasPayer
     
-        // 3. Call the claim function on the airdrop contract
-        airdrop.claim(user, AMOUNT_TO_CLAIM, PROOF);
+        // 5. Call the claim function on the airdrop contract
+        airdrop.claim(user, AMOUNT_TO_CLAIM, PROOF, v, r, s);
     
-        // 4. Get the user's ending token balance
+        // 6. Get the user's ending token balance
         uint256 endingBalance = token.balanceOf(user);
     
         // For debugging, you can log the ending balance:
         console.log("User's Ending Balance: ", endingBalance);
     
-        // 5. Assert that the balance increased by the expected claim amount
+        // 7. Assert that the balance increased by the expected claim amount
         assertEq(endingBalance - startingBalance, AMOUNT_TO_CLAIM, "User did not receive the correct amount of tokens");
     }
 }
