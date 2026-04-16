@@ -2,49 +2,49 @@
     {
         "inputs": [
             "0x6CA6d1e2D5347Bfab1d91e883F1915560e09129D",
-            "2500000000000000000000"
+            "25000000000000000000"
         ],
         "proof": [
-            "0x9e10faf86d92c4c65f81ac54ef2a27cc0fdf6bfea6ba4b1df5955e47f187115b",
-            "0xe4eab76d7980ee8b707ae7192048b5a3be960fcb2a2465bb47817d2e23aaae27"
+            "0x0fd7c981d39bece61f7499702bf59b3114a90e66b51ba2c53abdf7b62986c00a",
+            "0xe5ebd1e1b5a5478a944ecab36a9a954ac3b6b8216875f6524caa7a1d87096576"
         ],
-        "root": "0xa8643d03f2be1f54b7f291a6071f812bd496db785f2258a1e51d1cb5df368968",
-        "leaf": "0x88a7750cb9fae3dc8e9506155674c532538ead1af8912c0681d37bf014f16a42"
+        "root": "0xaa5d581231e596618465a56aa0f5870ba6e20785fe436d5bfb82b08662ccc7c4",
+        "leaf": "0xd1445c931158119b00449ffcac3c947d028c0c359c34a6646d95962b3b55c6ad"
     },
     {
         "inputs": [
-            "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B",
-            "2500000000000000000000"
+            "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+            "25000000000000000000"
         ],
         "proof": [
-            "0x88a7750cb9fae3dc8e9506155674c532538ead1af8912c0681d37bf014f16a42",
-            "0xe4eab76d7980ee8b707ae7192048b5a3be960fcb2a2465bb47817d2e23aaae27"
+            "0xd1445c931158119b00449ffcac3c947d028c0c359c34a6646d95962b3b55c6ad",
+            "0xe5ebd1e1b5a5478a944ecab36a9a954ac3b6b8216875f6524caa7a1d87096576"
         ],
-        "root": "0xa8643d03f2be1f54b7f291a6071f812bd496db785f2258a1e51d1cb5df368968",
-        "leaf": "0x9e10faf86d92c4c65f81ac54ef2a27cc0fdf6bfea6ba4b1df5955e47f187115b"
+        "root": "0xaa5d581231e596618465a56aa0f5870ba6e20785fe436d5bfb82b08662ccc7c4",
+        "leaf": "0x0fd7c981d39bece61f7499702bf59b3114a90e66b51ba2c53abdf7b62986c00a"
     },
     {
         "inputs": [
-            "0x1Db3439a222C519ab44bb1144fC28167b4Fa6EE6",
-            "2500000000000000000000"
+            "0x2ea3970Ed82D5b30be821FAAD4a731D35964F7dd",
+            "25000000000000000000"
         ],
         "proof": [
-            "0xe109312a92a884e9f65a0981af0243f7e118f52ff2f22521e2cd8f8fd4e5296d",
-            "0xa5f2a69cd9dfce36b7b7f9e4b0ea774c49b59ea10469cbd54fa843cab7b2678f"
+            "0x4fd31fee0e75780cd67704fbc43caee70fddcaa43631e2e1bc9fb233fada2394",
+            "0x81f0e530b56872b6fc3e10f8873804230663f8407e21cef901b8aeb06a25e5e2"
         ],
-        "root": "0xa8643d03f2be1f54b7f291a6071f812bd496db785f2258a1e51d1cb5df368968",
-        "leaf": "0x728fe2293b7a05c823ef21a0365eb856d0de4b583bee3423bdd35805239ea994"
+        "root": "0xaa5d581231e596618465a56aa0f5870ba6e20785fe436d5bfb82b08662ccc7c4",
+        "leaf": "0x0c7ef881bb675a5858617babe0eb12b538067e289d35d5b044ee76b79d335191"
     },
     {
         "inputs": [
-            "0xF57DE591496d9D0A5791523ff66698d955db9192",
-            "2500000000000000000000"
+            "0xf6dBa02C01AF48Cf926579F77C9f874Ca640D91D",
+            "25000000000000000000"
         ],
         "proof": [
-            "0x728fe2293b7a05c823ef21a0365eb856d0de4b583bee3423bdd35805239ea994",
-            "0xa5f2a69cd9dfce36b7b7f9e4b0ea774c49b59ea10469cbd54fa843cab7b2678f"
+            "0x0c7ef881bb675a5858617babe0eb12b538067e289d35d5b044ee76b79d335191",
+            "0x81f0e530b56872b6fc3e10f8873804230663f8407e21cef901b8aeb06a25e5e2"
         ],
-        "root": "0xa8643d03f2be1f54b7f291a6071f812bd496db785f2258a1e51d1cb5df368968",
-        "leaf": "0xe109312a92a884e9f65a0981af0243f7e118f52ff2f22521e2cd8f8fd4e5296d"
+        "root": "0xaa5d581231e596618465a56aa0f5870ba6e20785fe436d5bfb82b08662ccc7c4",
+        "leaf": "0x4fd31fee0e75780cd67704fbc43caee70fddcaa43631e2e1bc9fb233fada2394"
     }
 ]

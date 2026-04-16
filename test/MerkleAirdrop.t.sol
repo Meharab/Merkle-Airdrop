@@ -4,8 +4,11 @@ pragma solidity ^0.8.24;
 import { Test, console } from "forge-std/Test.sol";
 import { MerkleAirdrop } from "../src/MerkleAirdrop.sol";
 import { BagelToken } from "../src/BagelToken.sol";
+import { ZkSyncChainChecker } from "lib/foundry-devops/src/ZkSyncChainChecker.sol"; // If using foundry-devops
+import { DeployMerkleAirdrop } from "../../script/DeployMerkleAirdrop.s.sol";
+import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol"; // Assuming IERC20 is already imported
 
-contract MerkleAirdropTest is Test {
+contract MerkleAirdropTest is Test, ZkSyncChainChecker {
     MerkleAirdrop public airdrop;
     BagelToken public token;
     
@@ -27,33 +30,38 @@ contract MerkleAirdropTest is Test {
     bytes32[] public PROOF = [proofOne, proofTwo];
 
     function setUp() public {
-        // 1. Deploy the ERC20 Token
-        token = new BagelToken();
-    
+        if (!isZkSyncChain()) { // This check is from ZkSyncChainChecker
+            // Deploy with the script
+            DeployMerkleAirdrop deployer = new DeployMerkleAirdrop();
+            (airdrop, token) = deployer.deployMerkleAirdrop();
+        } else {
+            // 1. Deploy the ERC20 Token
+            token = new BagelToken();
+        
+            // 3. Deploy the MerkleAirdrop Contract
+            // Pass the Merkle ROOT and the address of the token contract.
+            airdrop = new MerkleAirdrop(ROOT, token);
+        
+            // 4. Fund the Airdrop Contract (Critical Step!)
+            // The airdrop contract needs tokens to distribute.
+            // Let's assume our test airdrop is for 4 users, each claiming AMOUNT_TO_CLAIM.
+            AMOUNT_TO_SEND = AMOUNT_TO_CLAIM * 4;
+        
+            // The test contract itself is the owner of the BagelToken by default upon deployment.
+            address owner = address(this); // or token.owner() if explicitly set elsewhere
+        
+            // Mint tokens to the owner (the test contract).
+            token.mint(owner, AMOUNT_TO_SEND);
+        
+            // Transfer the minted tokens to the airdrop contract.
+            // Note the explicit cast of `airdrop` (contract instance) to `address`.
+            token.transfer(address(airdrop), AMOUNT_TO_SEND);
+        }
         // 2. Generate a Deterministic Test User
         // `makeAddrAndKey` creates a predictable address and private key.
         // This is crucial because we need to know the user's address *before*
         // generating the Merkle tree that includes them.
         (user, userPrivKey) = makeAddrAndKey("user");
-    
-        // 3. Deploy the MerkleAirdrop Contract
-        // Pass the Merkle ROOT and the address of the token contract.
-        airdrop = new MerkleAirdrop(ROOT, token);
-    
-        // 4. Fund the Airdrop Contract (Critical Step!)
-        // The airdrop contract needs tokens to distribute.
-        // Let's assume our test airdrop is for 4 users, each claiming AMOUNT_TO_CLAIM.
-        AMOUNT_TO_SEND = AMOUNT_TO_CLAIM * 4;
-    
-        // The test contract itself is the owner of the BagelToken by default upon deployment.
-        address owner = address(this); // or token.owner() if explicitly set elsewhere
-    
-        // Mint tokens to the owner (the test contract).
-        token.mint(owner, AMOUNT_TO_SEND);
-    
-        // Transfer the minted tokens to the airdrop contract.
-        // Note the explicit cast of `airdrop` (contract instance) to `address`.
-        token.transfer(address(airdrop), AMOUNT_TO_SEND);
     }
 
     function testUsersCanClaim() public {
@@ -61,7 +69,8 @@ contract MerkleAirdropTest is Test {
         // 1. Get the user's starting token balance
         uint256 startingBalance = token.balanceOf(user);
 
-        bytes32 leaf = keccak256(abi.encode(user, AMOUNT_TO_CLAIM));
+        bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(user, AMOUNT_TO_CLAIM))));
+        console.logBytes32(leaf); // Debug: Log the calculated leaf hash for the test user
     
         // 2. Simulate the claim transaction from the user's address
         // `vm.prank(address)` sets `msg.sender` for the *next* external call only.
